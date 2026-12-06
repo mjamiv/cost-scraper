@@ -82,15 +82,14 @@ describe('ErrorBoundary', () => {
 
     expect(screen.getByText('Something went wrong')).toBeInTheDocument()
 
-    // Click retry
-    fireEvent.click(screen.getByText('Try Again'))
-
-    // After retry, re-render with no error
+    // Update the child first; the boundary keeps showing its fallback until retry.
     rerender(
       <ErrorBoundary>
         <ThrowError shouldThrow={false} />
       </ErrorBoundary>
     )
+
+    fireEvent.click(screen.getByText('Try Again'))
 
     expect(screen.getByText('No error')).toBeInTheDocument()
   })

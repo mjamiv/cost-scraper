@@ -97,7 +97,7 @@ function filterByDateRange(data: CostDataRow[], dateRange?: { start?: string; en
   });
 }
 
-function filterByTags(data: CostDataRow[], tags?: Record<string, string[]>): CostDataRow[] {
+function filterByTags(data: CostDataRow[], tags?: WBSTagFilters): CostDataRow[] {
   if (!tags) return data;
   const fieldMap: Record<keyof WBSTagFilters, string> = {
     wbsElement: 'WBS_ELEMENT',
@@ -120,7 +120,7 @@ function filterByTags(data: CostDataRow[], tags?: Record<string, string[]>): Cos
     if (!rowKey) return;
     const valueSet = new Set(values.map(v => String(v)));
     filtered = filtered.filter(row => {
-      const rowValue = (row as Record<string, unknown>)[rowKey];
+      const rowValue = (row as unknown as Record<string, unknown>)[rowKey];
       return rowValue != null && valueSet.has(String(rowValue));
     });
   });

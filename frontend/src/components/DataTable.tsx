@@ -87,7 +87,7 @@ function formatVariance(value: number | null): { text: string; className: string
   const formatted = formatCurrency(Math.abs(value));
 
   if (value > 0) {
-    return { text: `+${formatted.replace('$', '$')}`, className: 'variance-favorable' };
+    return { text: `+${formatted}`, className: 'variance-favorable' };
   }
   if (value < 0) {
     return { text: `▼ ${formatted}`, className: 'variance-unfavorable' };

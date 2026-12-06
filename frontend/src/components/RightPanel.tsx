@@ -5,6 +5,7 @@ export type RightPanelTab = 'chart' | 'table' | 'export';
 
 // Labels for WBS tag filter keys
 const WBS_TAG_LABELS: Record<keyof WBSTagFilters, string> = {
+  wbsElement: 'WBS Element',
   area: 'Area',
   phase: 'Phase',
   dGroup: 'Discipline',

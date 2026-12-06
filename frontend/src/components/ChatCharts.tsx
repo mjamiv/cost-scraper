@@ -88,7 +88,7 @@ interface ChartProps {
   dateRange?: DateRange;
   projects?: string[];
   excludeCurrentMonth?: boolean;
-  tags?: Record<string, string[]>;
+  tags?: WBSTagFilters;
   metric?: string | null;
   groupBy?: string | null;
   style?: 'line' | 'bar' | 'stacked' | 'combo' | null;
@@ -118,7 +118,7 @@ function applyExclusions(data: CostDataRow[], excludeCurrent?: boolean): CostDat
   return excludeCurrent ? excludeCurrentMonth(data) : data;
 }
 
-function filterByTags(data: CostDataRow[], tags?: Record<string, string[]>): CostDataRow[] {
+function filterByTags(data: CostDataRow[], tags?: WBSTagFilters): CostDataRow[] {
   if (!tags) return data;
   const fieldMap: Record<keyof WBSTagFilters, string> = {
     wbsElement: 'WBS_ELEMENT',
@@ -141,7 +141,7 @@ function filterByTags(data: CostDataRow[], tags?: Record<string, string[]>): Cos
     if (!rowKey) return;
     const valueSet = new Set(values.map(v => String(v)));
     filtered = filtered.filter(row => {
-      const rowValue = (row as Record<string, unknown>)[rowKey];
+      const rowValue = (row as unknown as Record<string, unknown>)[rowKey];
       return rowValue != null && valueSet.has(String(rowValue));
     });
   });
@@ -951,8 +951,8 @@ export function MetricTrendChart({
       const groups = new Map<string, Map<string, number>>();
       for (const row of topLevelRows) {
         const period = String(row.FISCAL_YEAR_MONTH_NO || '');
-        const groupVal = String((row as Record<string, unknown>)[groupBy] || '(No Value)');
-        const value = parseFloat(String((row as Record<string, unknown>)[metricKey])) || 0;
+        const groupVal = String((row as unknown as Record<string, unknown>)[groupBy] || '(No Value)');
+        const value = parseFloat(String((row as unknown as Record<string, unknown>)[metricKey])) || 0;
         if (!groups.has(period)) groups.set(period, new Map());
         const periodMap = groups.get(period)!;
         periodMap.set(groupVal, (periodMap.get(groupVal) || 0) + value);
@@ -976,9 +976,9 @@ export function MetricTrendChart({
     const periodMap = new Map<string, { value: number; per: number; jtd: number }>();
     for (const row of topLevelRows) {
       const period = String(row.FISCAL_YEAR_MONTH_NO || '');
-      const value = parseFloat(String((row as Record<string, unknown>)[metricKey])) || 0;
-      const per = perKey ? parseFloat(String((row as Record<string, unknown>)[perKey])) || 0 : 0;
-      const jtd = jtdKey ? parseFloat(String((row as Record<string, unknown>)[jtdKey])) || 0 : 0;
+      const value = parseFloat(String((row as unknown as Record<string, unknown>)[metricKey])) || 0;
+      const per = perKey ? parseFloat(String((row as unknown as Record<string, unknown>)[perKey])) || 0 : 0;
+      const jtd = jtdKey ? parseFloat(String((row as unknown as Record<string, unknown>)[jtdKey])) || 0 : 0;
       const existing = periodMap.get(period) || { value: 0, per: 0, jtd: 0 };
       existing.value += value;
       existing.per += per;
@@ -1070,7 +1070,7 @@ interface InlineChatChartProps {
   dateRange?: DateRange;
   projects?: string[];
   excludeCurrentMonth?: boolean;
-  tags?: Record<string, string[]>;
+  tags?: WBSTagFilters;
   metric?: string | null;
   groupBy?: string | null;
   style?: 'line' | 'bar' | 'stacked' | 'combo' | null;
@@ -1176,7 +1176,7 @@ export function parseDateRange(message: string): DateRange | undefined {
 export interface ChartIntent {
   type: ChartType;
   filters?: {
-    tags?: Record<string, string[]>;
+    tags?: WBSTagFilters;
     exclude?: string[];
     projects?: string[];
   };

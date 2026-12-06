@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, ReactNode } from 'react';
 import ReactMarkdown, { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { CostDataRow } from '../api/types';
+import { CostDataRow, WBSTagFilters } from '../api/types';
 import { ChatMessage, ChatFilterHints, ChartRequest, sendChatMessage, transcribeAudio, synthesizeSpeech } from '../api/costDataApi';
 import { InlineChatChart, ChartType, detectChartRequest, parseDateRange, parseChartIntent } from './ChatCharts';
 
@@ -224,7 +224,7 @@ interface ExtendedChatMessageWithMeta extends ExtendedChatMessage {
   confidence?: 'high' | 'medium' | 'low';
   needsClarification?: boolean;
   projects?: string[];
-  tags?: Record<string, string[]>;
+  tags?: WBSTagFilters;
   metric?: string | null;
   groupBy?: string | null;
   style?: 'line' | 'bar' | 'stacked' | 'combo' | null;
