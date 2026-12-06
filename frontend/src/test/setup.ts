@@ -3,7 +3,7 @@
  * This file is run before each test file
  */
 
-import '@testing-library/jest-dom'
+import '@testing-library/jest-dom/vitest'
 
 // Mock matchMedia for components that use media queries
 Object.defineProperty(window, 'matchMedia', {

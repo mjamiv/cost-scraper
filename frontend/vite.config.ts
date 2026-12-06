@@ -18,20 +18,13 @@ export default defineConfig({
     // Code splitting configuration
     rollupOptions: {
       output: {
-        manualChunks: {
-          // Vendor chunks
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-recharts': ['recharts'],
-          'vendor-table': ['@tanstack/react-table'],
-          'vendor-markdown': ['react-markdown', 'remark-gfm'],
-          // Feature chunks  
-          'feature-charts': [
-            './src/components/CostCharts.tsx',
-            './src/components/ChatCharts.tsx'
-          ],
-          'feature-chat': [
-            './src/components/ChatInterface.tsx'
-          ],
+        manualChunks(id) {
+          if (id.includes('node_modules/react')) return 'vendor-react'
+          if (id.includes('node_modules/recharts')) return 'vendor-recharts'
+          if (id.includes('node_modules/@tanstack/react-table')) return 'vendor-table'
+          if (id.includes('node_modules/react-markdown') || id.includes('node_modules/remark-gfm')) return 'vendor-markdown'
+          if (id.includes('/src/components/CostCharts.tsx') || id.includes('/src/components/ChatCharts.tsx')) return 'feature-charts'
+          if (id.includes('/src/components/ChatInterface.tsx')) return 'feature-chat'
         }
       }
     },

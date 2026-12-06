@@ -1,4 +1,4 @@
-import { CostDataResponse, FilterOptions, QueryFilters, WBSDataResponse, ProjectsResponse, Project } from './types';
+import { CostDataResponse, FilterOptions, QueryFilters, WBSDataResponse, ProjectsResponse, Project, WBSTagFilters } from './types';
 import { getMockCostDataResponse } from './mockData';
 
 const API_BASE = '/api';
@@ -11,7 +11,7 @@ if (new URLSearchParams(window.location.search).get('live') === 'true') {
   sessionStorage.removeItem('cost-scraper-demo');
 }
 const isStaticDeployment =
-  (import.meta.env.PROD && window.location.hostname.includes('github.io')) ||
+  (import.meta.env.PROD && window.location.hostname === 'mjamiv.github.io') ||
   sessionStorage.getItem('cost-scraper-demo') === '1';
 
 export async function fetchCostData(filters: QueryFilters): Promise<CostDataResponse> {
@@ -129,7 +129,7 @@ export interface ChatFilterHints {
   start_month?: string;
   end_month?: string;
   district_id?: string;
-  wbs_tags?: Record<string, string[]>;
+  wbs_tags?: WBSTagFilters;
 }
 
 export interface ChatContextPrefs {
@@ -137,12 +137,12 @@ export interface ChatContextPrefs {
 }
 
 export interface ChartRequest {
-  type: 'spend-trend' | 'earned-value' | 'project-comparison' | 'budget-pie' | 'variance' | 'metric-trend';
+  type: 'spend-trend' | 'earned-value' | 'project-comparison' | 'budget-pie' | 'variance' | 'metric-trend' | 'manhours-trend' | 'fte-trend' | 'discipline-breakdown' | 's-curve';
   metric?: string | null;
   groupBy?: string | null;
   projects?: string[] | null;
   dateRange?: { start?: string; end?: string } | null;
-  tags?: Record<string, string[]> | null;
+  tags?: WBSTagFilters | null;
   style?: 'line' | 'bar' | 'stacked' | 'combo' | null;
 }
 

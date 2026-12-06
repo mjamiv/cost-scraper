@@ -4,7 +4,8 @@ Tests for authentication module.
 
 import pytest
 from datetime import timedelta
-from jose import jwt
+import jwt
+from jwt.exceptions import InvalidTokenError as JWTError
 
 from app.auth import (
     verify_password,
@@ -82,8 +83,6 @@ class TestJWTTokens:
     
     def test_decode_token_expired(self):
         """Expired token should raise error."""
-        from jose import JWTError
-        
         data = {"sub": "test_user"}
         expires = timedelta(seconds=-1)  # Already expired
         token = create_access_token(data, expires_delta=expires)
@@ -93,8 +92,6 @@ class TestJWTTokens:
     
     def test_decode_token_invalid(self):
         """Invalid token should raise error."""
-        from jose import JWTError
-        
         with pytest.raises(JWTError):
             decode_token("invalid.token.here")
 
@@ -102,8 +99,18 @@ class TestJWTTokens:
 class TestUserAuthentication:
     """Tests for user authentication functions."""
     
-    def test_get_user_existing(self):
+    def test_get_user_existing(self, monkeypatch):
         """Should return user if exists in database."""
+        from app import auth
+        monkeypatch.setitem(
+            auth.DEMO_USERS_DB,
+            "admin",
+            auth.UserInDB(
+                username="admin",
+                scopes=["read", "write", "admin"],
+                hashed_password=get_password_hash("demo123"),
+            ),
+        )
         user = get_user("admin")
         
         assert user is not None
@@ -116,9 +123,18 @@ class TestUserAuthentication:
         
         assert user is None
     
-    def test_authenticate_user_valid(self):
+    def test_authenticate_user_valid(self, monkeypatch):
         """Valid credentials should authenticate successfully."""
-        # Note: Demo password is "demo123"
+        from app import auth
+        monkeypatch.setitem(
+            auth.DEMO_USERS_DB,
+            "admin",
+            auth.UserInDB(
+                username="admin",
+                scopes=["read", "write", "admin"],
+                hashed_password=get_password_hash("demo123"),
+            ),
+        )
         user = authenticate_user("admin", "demo123")
         
         assert user is not None

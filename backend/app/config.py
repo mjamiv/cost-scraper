@@ -6,6 +6,7 @@ All sensitive values come from environment variables.
 import os
 import base64
 from functools import lru_cache
+from typing import Optional
 from pydantic_settings import BaseSettings
 
 
@@ -13,10 +14,10 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
     
     # Snowflake connection
-    sf_account: str = "TB78941"
-    sf_user: str = "MICHAEL.MARTELLO@KIEWIT.COM"
-    sf_role: str = "PROD_KDS_CONSUMPTION_SEM_R_AR"
-    sf_warehouse: str = "PROD_ENT_CONS_BI_BULK_WH"
+    sf_account: str = ""
+    sf_user: str = ""
+    sf_role: str = ""
+    sf_warehouse: str = ""
     
     # Authentication - choose one method:
     # Option 1: Password auth (simple)
@@ -42,7 +43,7 @@ class Settings(BaseSettings):
     
     # Authentication settings
     auth_enabled: bool = True
-    jwt_secret_key: str = "dev-secret-key-change-in-production"
+    jwt_secret_key: Optional[str] = None
     jwt_expire_minutes: int = 60
     api_key: str = ""
     

@@ -10,19 +10,23 @@ Provides:
 
 import os
 import logging
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Annotated
 
 from fastapi import Depends, HTTPException, status, Security
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials, APIKeyHeader
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import InvalidTokenError as JWTError
 from passlib.context import CryptContext
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 
 # Security configuration
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", "dev-secret-key-change-in-production")
+SECRET_KEY = os.getenv("JWT_SECRET_KEY") or secrets.token_urlsafe(48)
+if "JWT_SECRET_KEY" not in os.environ:
+    logger.warning("JWT_SECRET_KEY is unset; using an ephemeral key that resets on restart")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "60"))
 
@@ -73,26 +77,28 @@ class UserInDB(User):
 # Demo Users (Replace with database in production)
 # ============================================================================
 
-# In production, replace with database lookup
-# Password for demo: "demo123"
-DEMO_USERS_DB = {
-    "admin": UserInDB(
-        username="admin",
-        email="admin@example.com",
-        full_name="Administrator",
-        disabled=False,
-        scopes=["read", "write", "admin"],
-        hashed_password="$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4.VTtYt/YTtYmq2i"  # demo123
-    ),
-    "analyst": UserInDB(
-        username="analyst",
-        email="analyst@example.com",
-        full_name="Cost Analyst",
-        disabled=False,
-        scopes=["read"],
-        hashed_password="$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4.VTtYt/YTtYmq2i"  # demo123
-    ),
-}
+# Demo accounts are disabled unless an operator explicitly supplies a password hash.
+_demo_password_hash = os.getenv("DEMO_USER_PASSWORD_HASH")
+DEMO_USERS_DB = {}
+if _demo_password_hash:
+    DEMO_USERS_DB = {
+        "admin": UserInDB(
+            username="admin",
+            email="admin@example.com",
+            full_name="Administrator",
+            disabled=False,
+            scopes=["read", "write", "admin"],
+            hashed_password=_demo_password_hash,
+        ),
+        "analyst": UserInDB(
+            username="analyst",
+            email="analyst@example.com",
+            full_name="Cost Analyst",
+            disabled=False,
+            scopes=["read"],
+            hashed_password=_demo_password_hash,
+        ),
+    }
 
 
 # ============================================================================

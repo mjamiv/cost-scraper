@@ -15,8 +15,6 @@ interface SidebarFiltersProps {
   mergedData?: CostDataRowWithTags[];
 }
 
-const DEFAULT_PROJECTS = '106073';
-
 // Helper to count active WBS filters (now counts arrays with values)
 function countActiveWBSFilters(wbsTags: WBSTagFilters): number {
   return Object.values(wbsTags).filter(v => v && v.length > 0).length;
@@ -162,7 +160,6 @@ interface ProjectSearchDropdownProps {
   selectedProjects: string[];
   onChange: (projects: string[]) => void;
   isLoadingProjects: boolean;
-  onKeyPress?: (e: React.KeyboardEvent) => void;
 }
 
 function ProjectSearchDropdown({
@@ -170,7 +167,6 @@ function ProjectSearchDropdown({
   selectedProjects,
   onChange,
   isLoadingProjects,
-  onKeyPress,
 }: ProjectSearchDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -546,7 +542,6 @@ export function SidebarFilters({ filters, onFilterChange, onSearch, isLoading, r
           selectedProjects={selectedProjects}
           onChange={handleProjectSelectionChange}
           isLoadingProjects={isLoadingProjects}
-          onKeyPress={handleKeyPress}
         />
       </div>
 

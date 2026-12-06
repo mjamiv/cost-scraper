@@ -522,12 +522,13 @@ async def readiness_check():
                 }
             }
         }
-    except Exception as e:
+    except Exception:
+        logger.exception("Readiness check failed")
         return JSONResponse(
             status_code=503,
             content={
                 "status": "not_ready",
-                "error": str(e)
+                "error": "Readiness dependency check failed"
             }
         )
 
@@ -615,11 +616,10 @@ async def api_test_connection(
         return ConnectionResponse(**result)
         
     except Exception as e:
-        error_msg = str(e)
-        logger.error(f"Connection failed: {error_msg}")
+        logger.exception("Connection failed")
         return ConnectionResponse(
             connected=False,
-            error=error_msg
+            error="Connection failed"
         )
 
 
@@ -680,8 +680,8 @@ async def api_query(
         )
         
     except Exception as e:
-        logger.error(f"Query failed: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Query failed")
+        raise HTTPException(status_code=500, detail="Query failed")
 
 
 @app.get("/api/projects", tags=["Data"])
@@ -746,8 +746,8 @@ async def api_projects(
         }
 
     except Exception as e:
-        logger.error(f"Failed to fetch projects: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Failed to fetch projects")
+        raise HTTPException(status_code=500, detail="Failed to fetch projects")
 
 
 @app.get("/api/cost-data", tags=["Data"])
@@ -804,8 +804,8 @@ async def api_cost_data(
         }
 
     except Exception as e:
-        logger.error(f"Cost data query failed: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Cost data query failed")
+        raise HTTPException(status_code=500, detail="Cost data query failed")
 
 
 @app.get("/api/districts", tags=["Data"])
@@ -831,8 +831,8 @@ async def api_districts(
         return result["rows"]
 
     except Exception as e:
-        logger.error(f"Failed to fetch districts: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Failed to fetch districts")
+        raise HTTPException(status_code=500, detail="Failed to fetch districts")
 
 
 @app.get("/api/filters", tags=["Data"])
@@ -872,8 +872,8 @@ async def api_filters(
         }
 
     except Exception as e:
-        logger.error(f"Failed to fetch filters: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Failed to fetch filters")
+        raise HTTPException(status_code=500, detail="Failed to fetch filters")
 
 
 @app.get("/api/wbs-data", tags=["Data"])
@@ -931,8 +931,8 @@ async def api_wbs_data(
         }
 
     except Exception as e:
-        logger.error(f"WBS data query failed: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("WBS data query failed")
+        raise HTTPException(status_code=500, detail="WBS data query failed")
 
 
 @app.get("/api/wbs-snapshot", tags=["Data"])
@@ -984,8 +984,8 @@ async def api_wbs_snapshot(
         }
 
     except Exception as e:
-        logger.error(f"WBS snapshot query failed: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("WBS snapshot query failed")
+        raise HTTPException(status_code=500, detail="WBS snapshot query failed")
 
 
 def get_openai_client():
@@ -1928,7 +1928,7 @@ async def api_chat(
             needs_clarification=True,
             clarifying_question="I hit an error while analyzing the data. Can you retry or narrow the request?",
             data_coverage={"rowCount": 0, "projectCount": 0, "periodCount": 0},
-            error=f"AI service error: {str(e)}"
+            error="AI service error"
         )
 
 
@@ -1959,9 +1959,9 @@ async def api_chat_stream(
 
             yield "data: [DONE]\n\n"
 
-        except Exception as e:
-            logger.error(f"Stream error: {e}")
-            yield f"data: [ERROR] {str(e)}\n\n"
+        except Exception:
+            logger.exception("Chat stream failed")
+            yield "data: [ERROR] Chat stream failed\n\n"
 
     return StreamingResponse(
         generate(),
@@ -2009,8 +2009,8 @@ async def api_voice_transcribe(
         return {"success": True, "text": transcript}
 
     except Exception as e:
-        logger.error(f"Transcription error: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Transcription error")
+        raise HTTPException(status_code=500, detail="Transcription failed")
 
 
 @app.post("/api/voice/synthesize", tags=["Voice"])
@@ -2053,8 +2053,8 @@ async def api_voice_synthesize(
         )
 
     except Exception as e:
-        logger.error(f"Synthesis error: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.exception("Synthesis error")
+        raise HTTPException(status_code=500, detail="Speech synthesis failed")
 
 
 def get_voice_system_instructions(data_context: str) -> str:
@@ -2228,13 +2228,13 @@ async def api_voice_realtime_token(
 
     except httpx.RequestError as e:
         logger.error(f"Network error creating realtime session: {e}")
-        raise HTTPException(status_code=503, detail=f"Network error: {str(e)}")
+        raise HTTPException(status_code=503, detail="Upstream service unavailable")
     except KeyError as e:
         logger.error(f"Unexpected response format from OpenAI: {e}")
         raise HTTPException(status_code=502, detail=f"Unexpected response from OpenAI API: missing key {e}")
     except Exception as e:
         logger.error(f"Unexpected error creating realtime session: {type(e).__name__}: {e}")
-        raise HTTPException(status_code=500, detail=f"Unexpected error: {type(e).__name__}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Unable to create realtime session")
 
 
 # ============================================================================
@@ -2297,10 +2297,10 @@ async def api_custom_voice_eligibility(
 
     except httpx.RequestError as e:
         logger.error(f"Network error checking eligibility: {e}")
-        raise HTTPException(status_code=503, detail=f"Network error: {str(e)}")
+        raise HTTPException(status_code=503, detail="Upstream service unavailable")
     except Exception as e:
         logger.error(f"Error checking eligibility: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Request failed")
 
 
 @app.post("/api/voice/custom/consent", response_model=CustomVoiceConsentResponse, tags=["Voice"])
@@ -2427,12 +2427,12 @@ async def api_custom_voice_consent(
 
     except httpx.RequestError as e:
         logger.error(f"Network error uploading consent: {e}")
-        raise HTTPException(status_code=503, detail=f"Network error: {str(e)}")
+        raise HTTPException(status_code=503, detail="Upstream service unavailable")
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error uploading consent: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Request failed")
 
 
 @app.post("/api/voice/custom/create", response_model=CustomVoiceCreateResponse, tags=["Voice"])
@@ -2551,12 +2551,12 @@ async def api_custom_voice_create(
 
     except httpx.RequestError as e:
         logger.error(f"Network error creating voice: {e}")
-        raise HTTPException(status_code=503, detail=f"Network error: {str(e)}")
+        raise HTTPException(status_code=503, detail="Upstream service unavailable")
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error creating voice: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Request failed")
 
 
 @app.delete("/api/voice/custom/{voice_id}", response_model=CustomVoiceDeleteResponse, tags=["Voice"])
@@ -2622,12 +2622,12 @@ async def api_custom_voice_delete(
 
     except httpx.RequestError as e:
         logger.error(f"Network error deleting voice: {e}")
-        raise HTTPException(status_code=503, detail=f"Network error: {str(e)}")
+        raise HTTPException(status_code=503, detail="Upstream service unavailable")
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Error deleting voice: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Request failed")
 
 
 # ============================================================================
